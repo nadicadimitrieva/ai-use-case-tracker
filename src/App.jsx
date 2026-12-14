@@ -2,7 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import EditUseCase from './pages/EditUseCase'
 import Login from './pages/Login'
+import MyUseCases from './pages/MyUseCases'
+import NewUseCase from './pages/NewUseCase'
 import Signup from './pages/Signup'
 
 export default function App() {
@@ -15,7 +18,9 @@ export default function App() {
             <Route path="/signup" element={<Signup />} />
 
             <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<p>You are logged in.</p>} />
+              <Route path="/" element={<MyUseCases />} />
+              <Route path="/use-cases/new" element={<NewUseCase />} />
+              <Route path="/use-cases/:id/edit" element={<EditUseCase />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
