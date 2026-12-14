@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import UseCaseForm from '../components/UseCaseForm'
 import { EmptyState, Loading, PageHeader } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { categorizeUseCase } from '../lib/categorize'
 import { supabase } from '../lib/supabase'
 
 export default function EditUseCase() {
@@ -24,6 +25,10 @@ export default function EditUseCase() {
   async function handleSave(values) {
     const { error } = await supabase.from('use_cases').update(values).eq('id', id)
     if (error) return error.message
+    // Re-categorize only when the text changed.
+    if (values.title !== useCase.title || values.problem !== useCase.problem) {
+      await categorizeUseCase(id, values)
+    }
     navigate('/')
   }
 

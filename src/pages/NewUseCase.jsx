@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import UseCaseForm from '../components/UseCaseForm'
 import { PageHeader } from '../components/ui'
+import { categorizeUseCase } from '../lib/categorize'
 import { supabase } from '../lib/supabase'
 
 export default function NewUseCase() {
@@ -8,8 +9,9 @@ export default function NewUseCase() {
 
   async function handleCreate(values) {
     // user_id and status 'Idea' are set by the database.
-    const { error } = await supabase.from('use_cases').insert(values)
+    const { data, error } = await supabase.from('use_cases').insert(values).select('id').single()
     if (error) return error.message
+    await categorizeUseCase(data.id, values)
     navigate('/')
   }
 

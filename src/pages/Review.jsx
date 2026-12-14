@@ -37,7 +37,7 @@ export default function Review() {
     supabase
       .from('use_cases')
       .select(
-        'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, created_at, profiles(full_name), departments(name)',
+        'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, category, created_at, profiles(full_name), departments(name)',
       )
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -137,6 +137,7 @@ function ReviewItem({ useCase, onSaved }) {
             <h2 className="text-[17px] font-semibold leading-snug">{useCase.title}</h2>
             <p className="mt-0.5 text-[13px] text-ink-2">
               {author} · {useCase.departments?.name} · {useCase.ai_tool} ·{' '}
+              {useCase.category && <>{useCase.category} ·{' '}</>}
               <span className="font-medium text-ink">{Number(useCase.hours_saved_per_week)} h/week</span>
             </p>
           </div>

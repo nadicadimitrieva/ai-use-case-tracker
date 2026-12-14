@@ -15,7 +15,7 @@ export default function MyUseCases() {
     // For employees RLS already limits the rows to their own.
     supabase
       .from('use_cases')
-      .select('id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, created_at, departments(name)')
+      .select('id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, category, created_at, departments(name)')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -72,6 +72,9 @@ export default function MyUseCases() {
               <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-medium">
                 <span className="rounded-full bg-accent/10 px-2.5 py-1 text-accent">{u.ai_tool}</span>
                 <span className="rounded-full bg-black/5 px-2.5 py-1 text-ink-2">{u.departments?.name}</span>
+                {u.category && (
+                  <span className="rounded-full bg-[#af52de]/10 px-2.5 py-1 text-[#8944ab]">{u.category}</span>
+                )}
                 <span className="rounded-full bg-black/5 px-2.5 py-1 text-ink">
                   {Number(u.hours_saved_per_week)} h/week
                 </span>
