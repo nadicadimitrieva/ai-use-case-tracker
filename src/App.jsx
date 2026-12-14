@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import Dashboard from './pages/Dashboard'
 import EditUseCase from './pages/EditUseCase'
 import Login from './pages/Login'
 import MyUseCases from './pages/MyUseCases'
@@ -26,6 +27,7 @@ export default function App() {
 
             <Route element={<ProtectedRoute managerOnly />}>
               <Route path="/review" element={<Review />} />
+              <Route path="/dashboard" element={<Dashboard />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
