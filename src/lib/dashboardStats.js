@@ -1,4 +1,4 @@
-import { AI_TOOLS, STATUSES } from './constants'
+import { AI_TOOLS, CATEGORIES, STATUSES } from './constants'
 
 // Every dashboard number is a pure function of the loaded use cases.
 // See .claude/skills/new-dashboard-card/SKILL.md for how to add one.
@@ -48,6 +48,17 @@ export function hoursByDepartment(useCases) {
   return [...groups.entries()]
     .map(([label, items]) => ({ label, value: sumHours(items.filter((u) => u.status === IN_USE)) }))
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+}
+
+// Number of use cases per category (all statuses), most common first.
+// Every category is listed (also with 0); use cases without a category yet are shown as "Uncategorized" if any.
+export function countByCategory(useCases) {
+  const rows = CATEGORIES.map((category) => ({
+    label: category,
+    value: useCases.filter((u) => u.category === category).length,
+  })).sort((a, b) => b.value - a.value)
+  const uncategorized = useCases.filter((u) => !u.category).length
+  return uncategorized ? [...rows, { label: 'Uncategorized', value: uncategorized }] : rows
 }
 
 // Most used AI tools: number of use cases per tool (all statuses), most used first.

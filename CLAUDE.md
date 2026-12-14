@@ -35,6 +35,7 @@ src/
   pages/                 Login, Signup, MyUseCases, NewUseCase, EditUseCase (everyone)
                          Review, Dashboard (managers only, ProtectedRoute managerOnly)
 supabase/migrations/     SQL for schema, triggers, RLS (run in order in the SQL editor)
+supabase/functions/      Edge Function categorize-use-case (Gemini)
 supabase/seed.sql        demo manager, sample employees, 12 use cases in 5 departments
 public/_redirects        "/* /index.html 200" so refreshes don't 404 on Netlify
 .claude/skills/          custom skills: new-dashboard-card
@@ -56,9 +57,27 @@ public/_redirects        "/* /index.html 200" so refreshes don't 404 on Netlify
 - Counts of use cases (per status, per AI tool) include all statuses.
 - To add a number, follow `.claude/skills/new-dashboard-card/SKILL.md`.
 
+- Categories (per category table) count all statuses; rows without a category show as "Uncategorized".
+
+## Auto-categorization (stretch goal)
+
+- `use_cases.category` (migration 002): one of Writing, Analysis, Customer support, Coding,
+  Research, Automation, Other. Keep in sync with `CATEGORIES` in `src/lib/constants.js`
+  and in the Edge Function.
+- Edge Function `supabase/functions/categorize-use-case/index.ts` receives `{ title, problem }`,
+  asks **Gemini** (free tier; the spec suggests Claude or OpenAI) and returns `{ category }`.
+  It only answers logged-in users.
+- `src/lib/categorize.js` calls it after create (and after edit if the text changed) and saves
+  the result. If it fails, the use case is saved without a category.
+- Secrets live only in Supabase (Edge Functions → Secrets): `GEMINI_API_KEY`, optional `GEMINI_MODEL`.
+  Never put the Gemini key in `.env`, the frontend or the repo.
+- Deploy: `npx supabase login`, then
+  `npx supabase functions deploy categorize-use-case --project-ref <ref> --no-verify-jwt`.
+
 ## Database setup (new Supabase project)
 
-1. SQL editor: run `supabase/migrations/001_schema_and_security.sql`, then `supabase/seed.sql`.
+1. SQL editor: run `supabase/migrations/001_schema_and_security.sql`, then `supabase/seed.sql`,
+   then `supabase/migrations/002_use_case_category.sql`.
 2. Authentication → Sign In / Providers → Email: turn off "Confirm email".
 3. Authentication → URL Configuration: Site URL = the Netlify URL.
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Card, ErrorMessage, Loading, PageHeader } from '../components/ui'
 import {
+  countByCategory,
   countByStatus,
   formatHours,
   hoursByDepartment,
@@ -70,7 +71,7 @@ export default function Dashboard() {
   useEffect(() => {
     supabase
       .from('use_cases')
-      .select('id, status, ai_tool, hours_saved_per_week, departments(name)')
+      .select('id, status, ai_tool, category, hours_saved_per_week, departments(name)')
       .then(({ data, error }) => {
         if (error) setError(error.message)
         setUseCases(data ?? [])
@@ -98,7 +99,7 @@ export default function Dashboard() {
         <StatCard label="All use cases" value={totalUseCases(useCases)} hint="All statuses" />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <StatTable
           title="By status"
           valueLabel="Use cases"
@@ -116,6 +117,12 @@ export default function Dashboard() {
           valueLabel="Use cases"
           rows={mostUsedTools(useCases)}
           colorFor={() => 'from-[#bf5af2] to-[#5e5ce6]'}
+        />
+        <StatTable
+          title="By category"
+          valueLabel="Use cases (AI-assigned)"
+          rows={countByCategory(useCases)}
+          colorFor={(label) => (label === 'Uncategorized' ? 'from-[#c7c7cc] to-[#8e8e93]' : 'from-[#ff9f0a] to-[#ff375f]')}
         />
       </div>
     </div>
